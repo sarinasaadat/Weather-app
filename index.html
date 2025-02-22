@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card">
+        <div class="search">
+            <input type="text" placeholder="City..." spellcheck="false">
+            <button>
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0,0,256,256" width="20px" height="20px" fill-rule="nonzero"><g fill="#5b5b5b" fill-rule="nonzero" stroke="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="" stroke-dashoffset="0" font-family="none" font-weight="none" font-size="none" text-anchor="none" style="mix-blend-mode: normal"><g transform="scale(5.12,5.12)"><path d="M21,3c-9.37891,0 -17,7.62109 -17,17c0,9.37891 7.62109,17 17,17c3.71094,0 7.14063,-1.19531 9.9375,-3.21875l13.15625,13.125l2.8125,-2.8125l-13,-13.03125c2.55469,-2.97656 4.09375,-6.83984 4.09375,-11.0625c0,-9.37891 -7.62109,-17 -17,-17zM21,5c8.29688,0 15,6.70313 15,15c0,8.29688 -6.70312,15 -15,15c-8.29687,0 -15,-6.70312 -15,-15c0,-8.29687 6.70313,-15 15,-15z"></path></g></g></svg>
+            </button>
+        </div>
+        <div class="error">
+            Please enter the city name correctly
+        </div>
+        <div class="weather">
+            <img src="Images/raining.png" class="weather-icon">
+            <h1 class="temp"></h1>
+            <h2 class="city"></h2>
+            <div class="details">
+                <div class="col">
+                    <img src="Images/humidity.png" alt="">
+                    <div>
+                        <p class="humidity">50%</p>
+                        <p>Humidity</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <img src="Images/wind.png" alt="">
+                    <div>
+                        <p class="wind">50 km/h</p>
+                        <p>Wind speed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        const apiKey = "b14f8dfc0f0c3bdadc76df7dc8b045b4"
+        const apiURL = "https://api.openweathermap.org/data/2.5/weather?units=metric&q="
+
+        const searchBox = document.querySelector(".search input")
+        const searchBtn = document.querySelector(".search button")
+        const weatherIcon = document.querySelector(".weather-icon")
+
+        async function checkWeather(city) {
+            const response = await fetch(apiURL + city + `&appid=${apiKey}`)
+
+            if (response.status == 404) {
+                document.querySelector(".error").style.display = "block"
+                setTimeout(() => {
+                    document.querySelector(".error").style.display = "none"
+                }, 3000);
+            } else{
+                var data = await response.json()
+            console.log(data)
+            document.querySelector(".city").innerHTML = data.name
+            document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "ºC"
+            document.querySelector(".humidity").innerHTML = data.main.humidity + "%"
+            document.querySelector(".wind").innerHTML = data.wind.speed + " km/h"
+
+            switch (data.weather[0].main){
+                case "Clouds":
+                    weatherIcon.src = "Images/clouds.png"
+                    break;
+                case "Clear":
+                    weatherIcon.src = "Images/sunny.png"
+                    break;
+                case "Rain":
+                    weatherIcon.src = "Images/heavy-rain.png"
+                    break;
+                case "Drizzle":
+                    weatherIcon.src = "Images/raining.png"
+                    break;
+                case "Mist":
+                    weatherIcon.src = "Images/mist.png"
+                    break;
+            }
+            }
+            
+           
+        }
+
+        searchBtn.addEventListener("click", ()=>{
+            checkWeather(searchBox.value)
+        })
+        
+    </script>
+</body>
+</html>
